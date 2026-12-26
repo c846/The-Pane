@@ -1,10 +1,11 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Permissions for the pane and desktop windows",
+  "description": "Permissions for the pane, desktop and keyboard windows",
   "windows": [
     "pane",
-    "desktop"
+    "desktop",
+    "keyboard"
   ],
   "permissions": [
     "core:default"

@@ -165,5 +165,13 @@ window.Menu = (() => {
     window.removeEventListener("blur", close);
   }
 
-  return { open, close };
+  return {
+    open,
+    close,
+    isOpen: () => el !== null,
+    // Select the first item if none is (a controller opened the menu).
+    selectFirst: () => {
+      if (el && active === -1) setActive(0);
+    },
+  };
 })();

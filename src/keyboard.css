@@ -1,0 +1,45 @@
+/* The floating keyboard's window (keyboard.html): the shared keyboard
+   (shared/keyboard.css) filling it. Being a window of its own over other
+   apps, it can't blur what's behind it, so its glass is nearly solid, with
+   the keys layered on it as in the pane. */
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  color: var(--text);
+  font-family: "Segoe UI Variable Text", "Segoe UI", sans-serif;
+  font-size: 14px;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+.kb-floating {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: rgba(24, 24, 30, 0.94);
+  box-shadow: none;
+}
+
+.kb-floating > .kb {
+  flex: 1;
+  min-height: 0;
+}
+
+.kb-floating .kb-key {
+  min-height: 0;
+}
+
+/* The hints, bottom-left, as in the pane (here inside the keyboard). */
+.kb-hints.pad-hints {
+  position: static;
+  display: flex;
+  flex: none;
+  text-shadow: none;
+  font-size: 12px;
+}

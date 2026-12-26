@@ -597,7 +597,67 @@ window.Widgets = (() => {
         render();
       });
 
+    // ---- Arranging with a controller (pad.js) ---------------------------------------
+
+    const entryOf = (card) => [...live].find(([, w]) => w.el === card) ?? [];
+
+    // Move a widget one step (dc, dr cells), past any widgets in the way to
+    // the next free spot that way. False if it can't go further.
+    function nudge(card, dc, dr) {
+      const [id, w] = entryOf(card);
+      if (!w || locked()) return false;
+      for (let k = 1; ; k++) {
+        const spot = { ...w.spot, col: w.spot.col + dc * k, row: w.spot.row + dr * k };
+        if (!inside(spot)) return false;
+        if (free(spot, id)) {
+          w.spot = spot;
+          save(id, spot);
+          show(w, true);
+          highlight(spot);
+          return true;
+        }
+      }
+    }
+
+    // Pick the widget's next size wider (dc 1), narrower (dc -1), taller
+    // (dr 1) or shorter (dr -1) that fits where it is.
+    function resizeStep(card, dc, dr) {
+      const [id, w] = entryOf(card);
+      if (!w || locked()) return false;
+      const { w: cw, h: ch } = w.spot;
+      let best = null;
+      let bestScore = Infinity;
+      for (const [sw, sh] of sizesOf(w.kind)) {
+        const grows = dc ? Math.sign(sw - cw) === dc : Math.sign(sh - ch) === dr;
+        if (!grows) continue;
+        const spot = { col: w.spot.col, row: w.spot.row, w: sw, h: sh };
+        if (!free(spot, id)) continue;
+        // The smallest change in the asked direction, keeping the other one.
+        const score = dc ? Math.abs(sw - cw) * 10 + Math.abs(sh - ch) : Math.abs(sh - ch) * 10 + Math.abs(sw - cw);
+        if (score < bestScore) [best, bestScore] = [spot, score];
+      }
+      if (!best) return false;
+      w.spot = best;
+      save(id, best);
+      show(w, true);
+      highlight(best);
+      return true;
+    }
+
+    // Show the grid while a widget is held (on), or stop (off).
+    function arrange(card, on) {
+      const [, w] = entryOf(card);
+      if (on && (!w || locked())) return false;
+      arranging(on);
+      if (on) highlight(w.spot);
+      return true;
+    }
+
     return {
+      locked,
+      nudge,
+      resizeStep,
+      arrange,
       // The surface came into view (true) or went out of it (false).
       setVisible(on) {
         if (on === visible) return;

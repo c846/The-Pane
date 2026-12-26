@@ -88,7 +88,10 @@ pub fn check_in_background(app: AppHandle) {
 async fn check(app: &AppHandle) -> tauri_plugin_updater::Result<Option<Update>> {
     app.updater_builder()
         // Put other apps' window corners back, as quitting normally does.
-        .on_before_exit(frame::restore)
+        .on_before_exit(|| {
+            frame::restore();
+            crate::cursor::restore();
+        })
         .build()?
         .check()
         .await

@@ -41,6 +41,21 @@
         "alwaysOnBottom": true,
         "skipTaskbar": true,
         "backgroundColor": "#ffffff"
+      },
+      {
+        "label": "keyboard",
+        "url": "keyboard.html",
+        "title": "The Pane keyboard",
+        "width": 980,
+        "height": 330,
+        "visible": false,
+        "focus": false,
+        "decorations": false,
+        "transparent": true,
+        "shadow": false,
+        "resizable": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true
       }
     ],
     "security": {

@@ -3,17 +3,20 @@
 
 mod apps;
 mod calendar;
+mod cursor;
 mod debug_log;
 mod desktop;
 mod edge;
 mod explorer;
 mod first_run;
 mod frame;
+mod gamepad;
 mod instance;
 mod keyboard;
 mod library;
 mod media;
 mod notes;
+mod osk;
 mod pane;
 mod settings;
 mod switcher;
@@ -35,6 +38,10 @@ fn quit_app(app: tauri::AppHandle) {
 
 fn main() {
     // Take over from (or, with --quit, just stop) a copy already running.
+    // The pointer may still be hidden if The Pane last ended abruptly while
+    // the controller had hidden it (cursor.rs).
+    cursor::restore();
+
     if !instance::claim() {
         return;
     }
@@ -57,6 +64,9 @@ fn main() {
             desktop::desktop_keyboard,
             notes::get_note,
             notes::save_note,
+            osk::osk_type,
+            osk::osk_key,
+            osk::osk_close,
             pane::reveal_pane,
             apps::list_apps,
             apps::app_icon,
@@ -107,9 +117,11 @@ fn main() {
             first_run::check();
             pane::init(&handle)?;
             desktop::init(&handle);
+            osk::init(&handle);
             frame::start();
             apps::refresh_in_background();
             keyboard::install(handle.clone());
+            gamepad::start(handle.clone());
             instance::quit_when_asked(handle.clone());
             updater::check_in_background(handle.clone());
             system::watch_battery(handle.clone());
@@ -145,5 +157,10 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("error while building The Pane");
 
-    app.run(|_app, _event| {});
+    app.run(|_app, event| {
+        // However The Pane quits, give the user their mouse pointer back.
+        if let tauri::RunEvent::Exit = event {
+            cursor::restore();
+        }
+    });
 }

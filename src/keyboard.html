@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-wallpaper="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Pane keyboard</title>
+    <link rel="stylesheet" href="shared/theme.css" />
+    <link rel="stylesheet" href="shared/keyboard.css" />
+    <link rel="stylesheet" href="pad.css" />
+    <link rel="stylesheet" href="keyboard.css" />
+  </head>
+  <body>
+    <!-- The floating keyboard for typing into any app in mouse mode
+         (osk.rs): the pane's on-screen keyboard (shared/keyboard.js) in a
+         window of its own, with the controller's button hints. -->
+    <div class="kb-panel kb-floating" id="panel">
+      <div class="kb-hints pad-hints" id="kb-hints" aria-hidden="true"></div>
+    </div>
+    <script src="shared/keyboard.js"></script>
+    <script src="keyboard.js"></script>
+  </body>
+</html>

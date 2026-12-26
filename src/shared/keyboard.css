@@ -1,0 +1,66 @@
+/* The on-screen keyboard (shared/keyboard.js), the same in the pane and
+   floating over other apps: square glass panels layered like the pane's
+   widgets on the pane: the keys as tiles on the keyboard's own glass. */
+
+.kb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kb-row {
+  flex: 1;
+  display: flex;
+  gap: 6px;
+}
+
+.kb-key {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0;
+  border: 1px solid var(--tile-border);
+  border-radius: 0;
+  background: var(--tile-bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 17px;
+  line-height: 1;
+}
+
+.kb-key:hover {
+  background: var(--tile-bg-hover);
+}
+
+.kb-key:active {
+  background: var(--selected);
+}
+
+/* Shift, Enter and the like: a layer quieter than the letters. */
+.kb-special {
+  font-size: 13px;
+  background: var(--surface);
+}
+
+/* Shift or Caps on. */
+.kb-key.on {
+  background: var(--selected);
+  border-color: var(--edge-strong);
+}
+
+/* The key the controller is on: the same thin square ring as everywhere
+   else, drawn inside so it isn't cut off at the edges. */
+.kb-key.kb-current {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+  background: var(--tile-bg-hover);
+}
+
+/* The keyboard's own panel. Square, a thin edge, glass over what's behind. */
+.kb-panel {
+  padding: 12px;
+  border: 1px solid var(--edge);
+  border-radius: 0;
+  box-shadow: 0 12px 32px var(--menu-shadow);
+  color: var(--text);
+}

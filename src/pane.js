@@ -4,14 +4,14 @@ const { listen } = window.__TAURI__.event;
 // The pane's widgets: everything below the top bar (shared/widget-host.js).
 // They're in view only while the pane is open; out of view, they stop
 // whatever they do on a timer.
-const paneWidgets = window.Widgets.host({
+const paneWidgets = (window.PaneWidgets = window.Widgets.host({
   surface: "pane",
   layer: document.getElementById("pane-widgets"),
   fillFrom: "top-left",
   visible: false,
   canType: true,
   openSettings: () => window.PaneSettings.open(),
-});
+}));
 
 // An empty pane offers to add widgets.
 document.getElementById("pane-empty-add").addEventListener("click", () => window.PaneSettings.openPicker("pane"));
