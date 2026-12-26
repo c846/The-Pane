@@ -1,0 +1,52 @@
+/* Recently played: game tiles (shared/steam.css) in one row, or the last
+   game played large, above a list of the rest. */
+
+.steam-recent-tiles {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 8px;
+  align-items: start;
+}
+
+/* The last game played: its art beside its details. */
+.steam-hero {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  align-items: center;
+}
+
+.steam-hero-art {
+  width: 50%;
+  flex: none;
+}
+
+.steam-hero-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.steam-hero-name {
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.steam-play {
+  align-self: flex-start;
+  min-width: 72px;
+  height: 28px;
+  margin-top: 6px;
+}
+
+.widget-steam-recent .steam-list {
+  margin-top: 2px;
+}

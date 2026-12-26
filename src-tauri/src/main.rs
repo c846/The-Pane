@@ -19,6 +19,8 @@ mod notes;
 mod osk;
 mod pane;
 mod settings;
+mod steam;
+mod steam_live;
 mod switcher;
 mod system;
 mod updater;
@@ -37,6 +39,11 @@ fn quit_app(app: tauri::AppHandle) {
 }
 
 fn main() {
+    // The helper that asks the running Steam client about friends (steam_live.rs).
+    if std::env::args().nth(1).as_deref() == Some(steam_live::BRIDGE_FLAG) {
+        steam_live::bridge();
+    }
+
     // Take over from (or, with --quit, just stop) a copy already running.
     // The pointer may still be hidden if The Pane last ended abruptly while
     // the controller had hidden it (cursor.rs).
@@ -88,6 +95,13 @@ fn main() {
             system::get_battery,
             settings::get_settings,
             settings::save_settings,
+            steam::steam_library,
+            steam::steam_art,
+            steam::steam_avatar,
+            steam::steam_open,
+            steam::steam_friends,
+            steam::steam_dismiss_invite,
+            steam::steam_achievements,
             weather::zip_location,
             weather::open_forecast_page,
             widgets::get_widgets,

@@ -1,0 +1,209 @@
+/* The Steam widgets (src/widgets/steam-*), which share these pieces: a small
+   heading, game artwork tiles, and lists of rows (games, friends,
+   achievements). See shared/steam.js. */
+
+:is(.widget-steam-games, .widget-steam-recent, .widget-steam-friends, .widget-steam-achievements) .widget-body {
+  gap: 6px;
+  padding: 8px 10px 10px;
+}
+
+/* The heading, with a count on the right (kept clear of the remove ×). */
+.steam-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  margin: 0;
+  padding-left: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.steam-head > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.steam-count {
+  padding-right: 14px;
+  font-weight: 400;
+}
+
+/* Room around the rows, so a focus outline isn't cut off by the scrolling. */
+.steam-scroll {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -2px;
+  padding: 2px;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.steam-message {
+  padding: 0 8px;
+  font-size: 12px;
+}
+
+.steam-dim,
+.steam-achievement-description,
+.steam-tile-sub {
+  overflow: hidden;
+  color: var(--text-dim);
+  font-size: 11px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---- Game tiles: the game's header art (460x215) ---------------------------- */
+
+.steam-grid {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+
+.steam-grid > .steam-message {
+  grid-column: 1 / -1;
+  height: 100%;
+}
+
+.steam-tile {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.steam-tile-art {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 460 / 215;
+  overflow: hidden;
+  border: 1px solid var(--tile-border);
+  border-radius: var(--radius-sm);
+  background: var(--placeholder);
+  transition: filter 120ms ease;
+}
+
+.steam-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 160ms ease;
+}
+
+.steam-art.loading {
+  opacity: 0;
+}
+
+/* A game with no artwork: its name in place of it. */
+.steam-tile-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 6px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.steam-tile-fallback[hidden] {
+  display: none;
+}
+
+.steam-tile:hover .steam-tile-art {
+  filter: brightness(1.12);
+}
+
+.steam-tile:focus-visible {
+  outline: none;
+}
+
+.steam-tile:focus-visible .steam-tile-art {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+/* Played, but since uninstalled. */
+.steam-tile.not-installed .steam-art {
+  filter: grayscale(0.8);
+}
+
+.steam-tile-sub {
+  padding: 0 1px;
+}
+
+/* ---- Rows: games, friends and achievements in a list ------------------------ */
+
+.steam-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.steam-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  padding: 4px;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+}
+
+.steam-row:hover {
+  background: var(--hover);
+}
+
+.steam-row:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.steam-row-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.steam-row-name {
+  overflow: hidden;
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.steam-row-thumb {
+  width: 64px;
+  flex: none;
+  aspect-ratio: 460 / 215;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  background: var(--placeholder);
+}
+
+.steam-subhead {
+  margin: 8px 4px 2px;
+  color: var(--text-faint);
+  font-size: 11px;
+  font-weight: 600;
+}

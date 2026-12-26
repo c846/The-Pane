@@ -1,0 +1,11 @@
+/* Steam achievements: rows (shared/steam.css) of the game's art, then the
+   achievement's name, description, and game · progress · when. */
+
+.steam-achievement {
+  align-items: flex-start;
+}
+
+.steam-achievement .steam-row-thumb {
+  width: 72px;
+  margin-top: 2px;
+}

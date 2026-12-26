@@ -1,0 +1,116 @@
+/* Steam friends: invites, then rows (shared/steam.css) of avatar, name and
+   status, with a dot for who's in a game (Steam's green) or online (Steam's
+   blue). Without a saved avatar, the first letter of their name stands in. */
+
+.steam-friend,
+.steam-invite {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.steam-friend-main {
+  flex: 1;
+}
+
+.steam-invite {
+  padding: 4px;
+  border-radius: var(--radius);
+  background: var(--hover);
+}
+
+.steam-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: var(--radius-sm);
+  background: var(--placeholder);
+  color: var(--text-dim);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.steam-avatar img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.steam-friend.in-game .steam-avatar::after,
+.steam-friend.online .steam-avatar::after {
+  content: "";
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--menu-bg-solid);
+  border-radius: 50%;
+  background: #57cbde;
+}
+
+.steam-friend.in-game .steam-avatar::after {
+  background: #90ba3c;
+}
+
+.steam-friend.offline .steam-avatar img {
+  opacity: 0.45;
+  filter: grayscale(1);
+}
+
+.steam-friend.offline .steam-row-name {
+  color: var(--text-dim);
+}
+
+.steam-join {
+  flex: none;
+  min-width: 0;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+/* Dismiss an invite: a small ×, drawn like the widget's own. */
+.steam-dismiss {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--text-dim);
+}
+
+.steam-dismiss:hover {
+  color: var(--text);
+}
+
+.steam-dismiss:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+.steam-dismiss::before,
+.steam-dismiss::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 11px;
+  height: 1.5px;
+  background: currentColor;
+  translate: -50% -50%;
+  rotate: 45deg;
+}
+
+.steam-dismiss::after {
+  rotate: -45deg;
+}

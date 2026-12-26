@@ -15,4 +15,8 @@ window.WidgetList = [
   "brightness",
   "battery",
   "notes",
+  "steam-games",
+  "steam-recent",
+  "steam-friends",
+  "steam-achievements",
 ];
