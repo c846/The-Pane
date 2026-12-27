@@ -7,7 +7,6 @@
   --gap: 16px;
   /* Widgets are panels of glass on the pane's own glass. */
   --widget-tint: var(--surface);
-  --widget-border: transparent;
   --widget-glass: var(--glass-panel);
 }
 
@@ -98,7 +97,7 @@ body {
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1px solid var(--tile-border);
+  border: none;
   border-radius: var(--radius);
   background: transparent;
   color: var(--text);
@@ -133,6 +132,62 @@ body {
   z-index: 1; /* its shadow lies over its neighbours */
   scale: 1.008;
   box-shadow: var(--lift-shadow);
+}
+
+/* Going to another page: every widget slides across together. */
+.pane-widgets > .widget.paging {
+  transition:
+    left 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    scale var(--grow),
+    box-shadow var(--grow);
+}
+
+/* The page markers (widget-host.js): a small square per page, centred in
+   the pane's bottom padding; the page in view is solid. While a widget is
+   being moved, a faint one stands for a new page after the last. Each is a
+   larger, invisible target around its square. */
+.widget-pages {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: -22px;
+  translate: -50% 0;
+  display: flex;
+}
+
+.widget-pages[hidden] {
+  display: none;
+}
+
+.widget-page {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+}
+
+.widget-page::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  background: var(--text-faint);
+  transition:
+    background-color var(--fade),
+    scale var(--grow);
+}
+
+.widget-page:hover::before {
+  background: var(--text-dim);
+  scale: 1.25;
+}
+
+.widget-page.current::before {
+  background: var(--text);
+}
+
+.widget-page.new::before {
+  background: var(--placeholder);
 }
 
 /* A pane with no widgets says so, with a way to add some. widget-host.js

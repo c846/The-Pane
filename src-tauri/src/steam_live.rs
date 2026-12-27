@@ -259,7 +259,9 @@ unsafe fn read_friends(friends: *mut c_void) -> Vec<LiveFriend> {
         .filter_map(|i| {
             let mut id = 0u64;
             by_index(friends, &mut id, i, FRIEND_FLAG_IMMEDIATE);
-            if id == 0 {
+            // Only people: a Steam ID's account type (bits 52-55) is 1 for an
+            // individual (groups and game servers are other types).
+            if id == 0 || (id >> 52) & 0xF != 1 {
                 return None;
             }
             let name = name_of(friends, id);

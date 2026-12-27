@@ -126,9 +126,10 @@
   width: 36px;
   height: 18px;
   margin: 0;
-  border: 1px solid var(--edge-strong);
-  border-radius: var(--radius-sm);
-  background: transparent;
+  /* Off: a filled track (no outline); on: solid in the text colour. */
+  border: none;
+  border-radius: 0;
+  background: var(--edge-strong);
   -webkit-appearance: none;
   appearance: none;
 }
@@ -136,21 +137,20 @@
 .switch input::after {
   content: "";
   position: absolute;
-  top: 2px;
-  left: 2px;
+  top: 3px;
+  left: 3px;
   width: 8px;
   height: 12px;
-  border-radius: var(--radius-sm);
-  background: var(--text-dim);
+  border-radius: 0;
+  background: var(--text);
 }
 
 .switch input:checked {
-  border-color: var(--text);
   background: var(--text);
 }
 
 .switch input:checked::after {
-  left: 24px;
+  left: 25px;
   background: var(--menu-bg-solid);
 }
 
@@ -162,8 +162,8 @@
 /* The current wallpaper, at the screen's shape. */
 .wallpaper-preview {
   aspect-ratio: 16 / 9;
-  border: 1px solid transparent;
-  border-radius: var(--radius);
+  border: none;
+  border-radius: 0;
   background: var(--tile-bg) center / cover no-repeat;
 }
 
@@ -233,8 +233,10 @@
   gap: 8px;
   max-height: 60vh;
   overflow-y: auto;
-  margin: 0;
-  padding: 0;
+  /* Room for the focus ring, which the scrolling would cut off; the
+     negative margin keeps the options lined up with the rest. */
+  margin: -6px;
+  padding: 6px;
   list-style: none;
 }
 
@@ -246,7 +248,7 @@
   align-items: center;
   gap: 14px;
   padding: 12px;
-  border: 1px solid var(--tile-border);
+  border: none;
   border-radius: var(--radius);
   background: transparent;
   color: var(--text);
@@ -261,6 +263,92 @@
 .widget-option:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
+}
+
+/* A package's name over its widgets. */
+.widget-group .group-label {
+  margin: 6px 0 0;
+}
+
+.widget-group:first-child .group-label {
+  margin-top: 0;
+}
+
+/* ---- Widget packages (the Packages button turns the settings into this) ---- */
+
+/* Scrolls like the widget list, with the same room for the focus ring. */
+.package-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 60vh;
+  overflow-y: auto;
+  margin: -6px;
+  padding: 6px;
+  list-style: none;
+}
+
+/* A package: glass, square, no outline. */
+.package {
+  --glass-tint: var(--tile-bg);
+  --glass-filter: var(--glass-control);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 0;
+}
+
+.package-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.package-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.package-name {
+  font-weight: 600;
+}
+
+.package-description,
+.package-status {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.package-status {
+  flex: none;
+}
+
+.package-widgets {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+/* Asked before turning a package off removes its widgets. */
+.package-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 13px;
+}
+
+.package-confirm[hidden] {
+  display: none;
+}
+
+.package-confirm-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 /* The default size, one small square per cell (like the desktop's grid). */
@@ -303,5 +391,4 @@
 /* No wallpaper: the desktop is solid white. */
 .wallpaper-preview.blank {
   background-color: #fff;
-  border-color: var(--edge);
 }

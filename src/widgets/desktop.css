@@ -5,13 +5,11 @@
 :root {
   /* Widgets are glass straight on the wallpaper. */
   --widget-tint: rgba(255, 255, 255, 0.07);
-  --widget-border: rgba(255, 255, 255, 0.1);
   --widget-glass: blur(18px) saturate(140%) brightness(1.04);
 }
 
 :root[data-wallpaper="light"] {
   --widget-tint: rgba(255, 255, 255, 0.25);
-  --widget-border: rgba(0, 0, 0, 0.08);
   --widget-glass: blur(18px) saturate(140%) brightness(0.97);
 }
 
@@ -108,7 +106,8 @@ body {
   overflow-y: auto;
   margin: 0;
   padding: 10px 12px;
-  border: 1px solid var(--tile-border);
+  border: none;
+  background: var(--surface);
   border-radius: var(--radius);
   color: var(--text-dim);
   font: inherit;
@@ -126,7 +125,7 @@ body {
 
 .popup-progress {
   height: 4px;
-  border-radius: 2px;
+  border-radius: 0;
   background: var(--tile-border);
   overflow: hidden;
 }

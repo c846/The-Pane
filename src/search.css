@@ -11,14 +11,13 @@
   align-items: center;
   height: 44px;
   padding: 0 14px;
-  border: 1px solid var(--tile-border);
+  border: none;
   border-radius: var(--radius);
   --glass-tint: var(--tile-bg);
   --glass-filter: var(--glass-panel);
 }
 
 .search-box:focus-within {
-  border-color: transparent;
   --glass-tint: var(--tile-bg-hover);
 }
 

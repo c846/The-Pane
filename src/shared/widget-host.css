@@ -1,6 +1,6 @@
 /* Widgets and the grid they sit on (widget-host.js), the same on the pane
    and the desktop. Each window sets how a widget's glass looks there:
-   --widget-tint, --widget-border and --widget-glass. */
+   --widget-tint and --widget-glass. */
 
 .widget-layer {
   position: relative;
@@ -59,7 +59,7 @@
   --glass-tint: var(--widget-tint);
   --glass-filter: var(--widget-glass);
   position: absolute;
-  border: 1px solid var(--widget-border);
+  border: none;
   border-radius: var(--radius);
   color: var(--text);
   font-size: 14px;

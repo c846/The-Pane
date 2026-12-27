@@ -1,9 +1,20 @@
-First time installing and opening:
-Set the default wallpaper as solid white
-A welcome pane opens up i the middle of the screen. This only shows once right after install and never again after closing. Text Content:
-TITLE: "Welcome to the Pane [Win_User]!"
-Description: "Moving your mouse to the left edge of the screen, or pressing "home" can open and close the Pane."
-Description 2: "Feel free to take some time and explore the Pane's features and different widgets! To make yourself at home, you can set a wallpaper by opening the Pane and going to settings."
-Close button
+Additions:
+    Pane side-scrolling: allow, when multiple widgets are added, pages to the pane. Widgets overflow on pages to the left or can be dragged over to the next page. Each page is the same size as the original
+    block Steam hidden games from appearing in all Steam widgets
+    New menu in "pane settings" titled "Widget Packages":
+        - Includes options to enable/disable widgets for third-party apps like Steam
+        - Each package is made up of all the widgets for it
+        - So far, the only widget package is Steam, so make Steam toggleable
+        - When it is toggled off, the widgets are removed from the pane and cannot be found in the add widgets selection
+        - Default widgets have their own group but cannot be toggled form the menu, just organize them that way
+Bug Fixes:
+    Selection outline gets cut off and do not have enough padding for the following:
+        - apps on app page for apps on the edges
+        - Steam friends widget Selection
+        - recently played and achievements Steam selections
+        - pane and desktop widget selection screens
+        - CHECK FOR OTHERS THAT I MAY HAVE MISSED< THERE ARE A LOT
+    Steam friends shows some games in it as well, like "Men of War: Assault Squad"
+    Recently played "play" button has a thin outline around it, remove it
 
-The desktop and pane are both completely empty of widgets on a fresh install
+

@@ -30,12 +30,14 @@
   font-weight: 400;
 }
 
-/* Room around the rows, so a focus outline isn't cut off by the scrolling. */
+/* Room around the rows, so a focus ring (4px out, and a button grown on
+   hover) isn't cut off by the scrolling. The negative margin keeps the
+   rows lined up with the heading. */
 .steam-scroll {
   flex: 1;
   min-height: 0;
-  margin: 0 -2px;
-  padding: 2px;
+  margin: -6px -7px -7px;
+  padding: 7px;
   overflow-x: hidden;
   overflow-y: auto;
 }
@@ -87,7 +89,7 @@
   width: 100%;
   aspect-ratio: 460 / 215;
   overflow: hidden;
-  border: 1px solid var(--tile-border);
+  border: none;
   border-radius: var(--radius-sm);
   background: var(--placeholder);
   transition: filter 120ms ease;
@@ -134,6 +136,16 @@
 .steam-tile:focus-visible .steam-tile-art {
   outline: 2px solid var(--focus);
   outline-offset: 1px;
+}
+
+/* The controller's ring, likewise around the art (not the text under it). */
+.pad-mode .steam-tile.pad-focus {
+  outline: none;
+}
+
+.pad-mode .steam-tile.pad-focus .steam-tile-art {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
 }
 
 /* Played, but since uninstalled. */

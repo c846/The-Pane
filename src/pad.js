@@ -18,8 +18,9 @@
 //   Search results    up/down pick, A opens, X options, B clears.
 //   The pane          move between the top bar, the search bar and the
 //                     widgets. A presses; Y shows Apps; LB/RB jump between
-//                     widgets; B closes the pane. A on a text box opens the
-//                     on-screen keyboard.
+//                     widgets (on every page); B closes the pane. A on a
+//                     text box opens the on-screen keyboard. Left / right
+//                     past the last widget that way goes to the next page.
 //
 // Widgets are picked as a whole. A on one goes into it ("uses" it): then the
 // D-pad moves between its own controls, and B comes back out. X opens its
@@ -232,6 +233,7 @@ window.Pad = (() => {
     }
     const next = nearest(list, current, dir);
     if (next) setFocus(next);
+    else if (scope === paneEl) crossPage(dir);
   }
 
   const topLeftFirst = (a, b) => {
@@ -307,15 +309,37 @@ window.Pad = (() => {
     if (refocus && card.isConnected) setFocus(card);
   }
 
-  // LB / RB: the previous or next widget, picked as a whole.
+  // LB / RB: the previous or next widget, picked as a whole: page by page,
+  // going to the page it's on.
   function jumpWidget(by) {
-    const cards = widgetCards();
+    const pages = window.PaneWidgets;
+    const cards = pages?.cardsInOrder() ?? widgetCards();
     if (!cards.length) return;
     const from = entered ?? current;
     leaveWidget();
     const at = cards.findIndex((c) => c === from || c.contains(from));
     const next = at === -1 ? (by > 0 ? 0 : cards.length - 1) : (at + by + cards.length) % cards.length;
+    const page = pages?.pageOf(cards[next]);
+    if (page != null) pages.goToPage(page);
     setFocus(cards[next]);
+  }
+
+  // Left / right from a widget with none further that way: the next page
+  // that way, landing on the widget nearest the side come in from (and in
+  // line with the one left, if it can). False if there's no page that way.
+  function crossPage(dir) {
+    const pages = window.PaneWidgets;
+    if (!pages || !isCard(current) || (dir !== "left" && dir !== "right")) return false;
+    const fromTop = parseFloat(current.style.top) || 0;
+    if (!pages.step(dir === "right" ? 1 : -1)) return false;
+    const cards = pages.cardsInOrder().filter((c) => pages.pageOf(c) === pages.page());
+    // (Their final places: they're still sliding in.)
+    const left = (c) => parseFloat(c.style.left) || 0;
+    const side = (c) => (dir === "right" ? left(c) : -(left(c) + (parseFloat(c.style.width) || 0)));
+    const score = (c) => side(c) + Math.abs((parseFloat(c.style.top) || 0) - fromTop) * 0.5;
+    const best = cards.reduce((a, c) => (a && score(a) <= score(c) ? a : c), null);
+    if (best) setFocus(best);
+    return true;
   }
 
   // Start holding a widget with A ("move") or X ("resize"). False if its
@@ -618,10 +642,11 @@ window.Pad = (() => {
         activate(current);
         break;
       case "back": {
-        // From the widget picker, back to the settings; otherwise close.
-        const picker = $("widget-picker");
-        if (picker && !picker.hidden) {
-          $("widgets-back").click();
+        // From the widget picker or widget packages, back to the settings;
+        // otherwise close.
+        const back = scope.querySelector(".picker-back");
+        if (back) {
+          back.click();
           setFocus(null);
         } else {
           dialog.close();

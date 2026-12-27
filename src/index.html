@@ -130,6 +130,14 @@
         </section>
 
         <section class="settings-section">
+          <h3 class="group-label">Widget packages</h3>
+          <div class="field">
+            <span class="field-label field-dim" id="packages-summary"></span>
+            <button class="button glass" id="packages-open" type="button">Packages…</button>
+          </div>
+        </section>
+
+        <section class="settings-section">
           <h3 class="group-label">Windows shell</h3>
           <div class="field">
             <span class="field-label field-dim" id="shell-status">Not running</span>
@@ -152,6 +160,20 @@
         </div>
         <p class="field-note" id="widget-picker-note"></p>
         <ul class="widget-list" id="widget-list"></ul>
+        <div class="settings-actions">
+          <button class="button glass" type="submit">Done</button>
+        </div>
+      </form>
+
+      <!-- The Packages button turns the settings into this: the widgets in
+           groups, and a switch for each optional group (pane-settings.js). -->
+      <form method="dialog" class="settings-form packages-view" id="widget-packages" hidden>
+        <div class="picker-head">
+          <button class="picker-back" id="packages-back" type="button" title="Back to settings" aria-label="Back to settings">‹</button>
+          <h2 class="settings-title">Widget packages</h2>
+        </div>
+        <p class="field-note">Turning a package off removes its widgets from the pane and the desktop, and from the widget lists.</p>
+        <ul class="package-list" id="package-list"></ul>
         <div class="settings-actions">
           <button class="button glass" type="submit">Done</button>
         </div>

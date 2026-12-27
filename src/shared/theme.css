@@ -4,8 +4,8 @@
    for the desktop). */
 
 :root {
-  --radius: 1px;
-  --radius-sm: 1px;
+  --radius: 0;
+  --radius-sm: 0;
 }
 
 /* Theme follows the wallpaper (data-wallpaper on <html> is set by
@@ -132,7 +132,7 @@ button {
   justify-content: center;
   gap: 8px;
   padding: 8px;
-  border: 1px solid var(--tile-border);
+  border: none;
   border-radius: var(--radius);
   background: transparent;
   color: var(--text);
@@ -168,11 +168,6 @@ button {
   background: var(--placeholder);
 }
 
-/* A free slot: takes up space but shows nothing. */
-.tile-empty {
-  border-color: transparent;
-}
-
 /* Text button (e.g. "Done"). Its label is bare text, which the usual
    ::before glass layer would paint over (fading it, with a smudge of blur
    in the middle), so the glass goes on the button itself. Nothing inside
@@ -183,7 +178,7 @@ button {
   min-width: 88px;
   height: 32px;
   padding: 0 16px;
-  border: 1px solid var(--tile-border);
+  border: none;
   border-radius: var(--radius);
   background: var(--glass-tint);
   backdrop-filter: var(--glass-filter);

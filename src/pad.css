@@ -23,6 +23,13 @@
   outline: none;
 }
 
+/* Things packed edge to edge in a box that clips them (a calendar's days,
+   the weather's hours, a note filling its widget): there's no room for a
+   ring outside them, so it's drawn just inside instead. */
+.pad-mode :is(.cal-day, .wx-hour, .notes-text).pad-focus {
+  outline-offset: -2px;
+}
+
 /* Widgets' rings are drawn as a square frame of their own rather than an
    outline, so their corners stay sharp however the widget is styled or
    scaled. */
@@ -95,7 +102,7 @@
   gap: 7px;
 }
 
-/* A controller button: its letter dead centre in a coloured circle. */
+/* A controller button: its letter dead centre in a coloured square. */
 .pad-button {
   display: inline-flex;
   align-items: center;
@@ -103,7 +110,7 @@
   min-width: 22px;
   height: 22px;
   padding: 0 6px;
-  border-radius: 11px;
+  border-radius: 0;
   background: rgba(128, 128, 128, 0.7);
   color: #fff;
   font-size: 11px;
@@ -256,8 +263,8 @@
   grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   grid-auto-rows: 132px;
   gap: 14px;
-  /* Room for the focus ring at the edges. */
-  padding: 6px;
+  /* Room for the focus ring at the edges, around a tile grown on hover. */
+  padding: 10px;
   overflow-y: auto;
   align-content: start;
 }

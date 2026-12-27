@@ -1,13 +1,16 @@
 const { invoke } = window.__TAURI__.core;
 const { listen } = window.__TAURI__.event;
 
-// The pane's widgets: everything below the top bar (shared/widget-host.js).
-// They're in view only while the pane is open; out of view, they stop
-// whatever they do on a timer.
+// The pane's widgets: everything below the top bar (shared/widget-host.js),
+// on pages side by side. They're in view only while the pane is open; out
+// of view, they stop whatever they do on a timer.
 const paneWidgets = (window.PaneWidgets = window.Widgets.host({
   surface: "pane",
   layer: document.getElementById("pane-widgets"),
   fillFrom: "top-left",
+  paged: true,
+  // The pane's padding on both sides: the next page starts off screen.
+  pageGap: 48,
   visible: false,
   canType: true,
   openSettings: () => window.PaneSettings.open(),
@@ -36,6 +39,8 @@ listen("pane-opening", async () => {
     // Wait for the new background to be painted, then focus the window and
     // slide the pane the rest of the way in (from wherever a peek left it).
     requestAnimationFrame(async () => {
+      // Every open starts on the first page.
+      paneWidgets.firstPage();
       await invoke("reveal_pane");
       window.Search.focus();
       paneWidgets.setVisible(true);

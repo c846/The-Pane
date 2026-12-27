@@ -11,7 +11,8 @@
 //! change with an old copy.
 //!
 //! Positions and sizes are in grid cells. A widget that was just added has
-//! no position yet; its surface finds it a free spot and saves it.
+//! no position yet; its surface finds it a free spot and saves it. The pane
+//! has pages side by side, each a grid of its own; the desktop has one.
 
 use std::path::PathBuf;
 use std::sync::Mutex;
@@ -46,7 +47,11 @@ pub struct Placed {
     /// "pane" or "desktop".
     #[serde(default = "desktop")]
     pub surface: String,
-    /// Top-left cell, or None until its surface places it.
+    /// Which of the pane's pages it's on (pages are numbered left to right,
+    /// with gaps where a page was emptied). Always 0 on the desktop.
+    #[serde(default)]
+    pub page: u32,
+    /// Top-left cell (on its page), or None until its surface places it.
     pub col: Option<i32>,
     pub row: Option<i32>,
     /// Size in cells.
@@ -75,7 +80,16 @@ fn seed_pane(layout: &mut Layout) {
     let laptop = crate::system::get_battery().is_some();
     let mut add = |kind: &str, col: i32, row: i32, w: u32, h: u32| {
         let id = next_id(layout, kind);
-        layout.widgets.push(Placed { id, kind: kind.into(), surface: PANE.into(), col: Some(col), row: Some(row), w, h });
+        layout.widgets.push(Placed {
+            id,
+            kind: kind.into(),
+            surface: PANE.into(),
+            page: 0,
+            col: Some(col),
+            row: Some(row),
+            w,
+            h,
+        });
     };
     add("recent", 0, 0, 3, 1);
     add("favorites", 0, 1, 3, 1);
@@ -163,19 +177,43 @@ pub fn add_widget(app: AppHandle, surface: String, kind: String, w: u32, h: u32)
     }
     update(&app, |l| {
         let id = next_id(l, &kind);
-        l.widgets.push(Placed { id: id.clone(), kind, surface, col: None, row: None, w, h });
+        l.widgets.push(Placed { id: id.clone(), kind, surface, page: 0, col: None, row: None, w, h });
         id
     })
 }
 
-/// Move and/or resize a widget (from its surface).
+/// Move and/or resize a widget (from its surface), and on the pane, move it
+/// to another page.
 #[tauri::command]
-pub fn place_widget(app: AppHandle, id: String, col: i32, row: i32, w: u32, h: u32) -> Result<(), String> {
+pub fn place_widget(
+    app: AppHandle,
+    id: String,
+    page: Option<u32>,
+    col: i32,
+    row: i32,
+    w: u32,
+    h: u32,
+) -> Result<(), String> {
     update(&app, |l| {
         if let Some(p) = l.widgets.iter_mut().find(|p| p.id == id) {
-            *p = Placed { col: Some(col), row: Some(row), w, h, ..p.clone() };
+            let page = if p.surface == PANE { page.unwrap_or(p.page) } else { 0 };
+            *p = Placed { page, col: Some(col), row: Some(row), w, h, ..p.clone() };
         }
     })
+}
+
+/// Remove every widget of these kinds, from both surfaces (a widget package
+/// was turned off; see settings.rs).
+pub fn remove_kinds(app: &AppHandle, kinds: &[String]) -> Result<(), String> {
+    let gone = update(app, |l| {
+        let gone: Vec<String> = l.widgets.iter().filter(|p| kinds.contains(&p.kind)).map(|p| p.id.clone()).collect();
+        l.widgets.retain(|p| !kinds.contains(&p.kind));
+        gone
+    })?;
+    for id in gone {
+        crate::notes::forget(&id);
+    }
+    Ok(())
 }
 
 #[tauri::command]

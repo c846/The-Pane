@@ -15,7 +15,7 @@ Anywhere, even in a game:
 
 For the Guide button to reach The Pane, turn off "Open Xbox Game Bar using this button on a controller" in Settings > Gaming > Game Bar.
 
-In the pane: the D-pad or left stick moves, A selects, B goes back (or closes the pane), X opens an item's options, Y shows Apps, and LB / RB jump between widgets. Hints in the bottom-left corner show what each button does.
+In the pane: the D-pad or left stick moves, A selects, B goes back (or closes the pane), X opens an item's options, Y shows Apps, and LB / RB jump between widgets (across all the pane's pages; moving left or right past the last widget on a page also goes to the next page). Hints in the bottom-left corner show what each button does.
 
 Widgets are picked as a whole: press A to use one (then the D-pad moves between its controls, and B comes back out). While the layout isn't locked, hold A and move the stick to move a widget, or hold X and move the stick to resize it. Sliders move with LT / RT, or with left / right once picked.
 

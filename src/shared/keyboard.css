@@ -19,7 +19,7 @@
   min-width: 0;
   min-height: 44px;
   padding: 0;
-  border: 1px solid var(--tile-border);
+  border: none;
   border-radius: 0;
   background: var(--tile-bg);
   color: var(--text);
@@ -45,7 +45,6 @@
 /* Shift or Caps on. */
 .kb-key.on {
   background: var(--selected);
-  border-color: var(--edge-strong);
 }
 
 /* The key the controller is on: the same thin square ring as everywhere
@@ -56,10 +55,10 @@
   background: var(--tile-bg-hover);
 }
 
-/* The keyboard's own panel. Square, a thin edge, glass over what's behind. */
+/* The keyboard's own panel. Square, no outline, glass over what's behind. */
 .kb-panel {
   padding: 12px;
-  border: 1px solid var(--edge);
+  border: none;
   border-radius: 0;
   box-shadow: 0 12px 32px var(--menu-shadow);
   color: var(--text);

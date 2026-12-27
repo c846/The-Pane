@@ -151,12 +151,12 @@
   flex-direction: column;
   gap: 8px;
   padding: 8px;
-  border: 1px solid var(--tile-border);
+  border: none;
   border-radius: var(--radius);
   transition:
     scale var(--grow),
     box-shadow var(--grow),
-    border-color var(--fade);
+    background-color var(--fade);
 }
 
 /* Highlighted like a hovered tile. */
@@ -164,7 +164,6 @@
   --glass-tint: var(--tile-bg-hover);
   z-index: 1;
   scale: 1.03;
-  border-color: var(--edge-strong);
   box-shadow: var(--lift-shadow);
 }
 
@@ -272,13 +271,11 @@
   --glass-tint: var(--tile-bg-hover);
   z-index: 1;
   scale: 1.03;
-  border-color: var(--edge-strong);
   box-shadow: var(--lift-shadow);
 }
 
 .overview-grid:hover .switcher-item.selected:not(:hover) {
   --glass-tint: var(--tile-bg);
   scale: 1;
-  border-color: var(--tile-border);
   box-shadow: none;
 }

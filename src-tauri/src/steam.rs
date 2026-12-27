@@ -520,17 +520,23 @@ pub(crate) fn has_avatar(id64: u64) -> bool {
     steam_dir().is_some_and(|s| s.join("config").join("avatarcache").join(format!("{id64}.png")).is_file())
 }
 
-/// The friends Steam keeps in the account's settings, by name.
-fn friends(steam: &Path, config: &Vdf, me: u64) -> Vec<Friend> {
+/// The friends Steam keeps in the account's settings, by name. `games` are
+/// the names of games Steam knows (lowercase): Steam keeps the names of
+/// groups here too, and a game's own group is named after it.
+fn friends(steam: &Path, config: &Vdf, me: u64, games: &HashSet<String>) -> Vec<Friend> {
     let Some(list) = config.at(&["UserLocalConfigStore", "friends"]) else { return Vec::new() };
     let avatars = steam.join("config").join("avatarcache");
     let mut friends: Vec<Friend> = list
         .entries()
         .iter()
         .filter_map(|(key, entry)| {
-            // Friends are listed by account ID, among a few settings.
+            // Friends are listed by account ID (32 bits), among a few
+            // settings and groups (listed by their whole, 64-bit, ID).
             let account: u64 = key.parse().ok()?;
-            let name = entry.str("name").filter(|n| !n.is_empty())?;
+            if account == 0 || account > u32::MAX as u64 {
+                return None;
+            }
+            let name = entry.str("name").filter(|n| !n.is_empty() && !games.contains(&n.to_lowercase()))?;
             let id = account + STEAM_ID_BASE;
             (id != me).then(|| Friend {
                 id: id.to_string(),
@@ -542,6 +548,69 @@ fn friends(steam: &Path, config: &Vdf, me: u64) -> Vec<Friend> {
         .collect();
     friends.sort_by_cached_key(|f| f.name.to_lowercase());
     friends
+}
+
+// ---- Hidden games ----------------------------------------------------------------
+
+/// The games the user hid in Steam's library, which the widgets leave out.
+/// Steam keeps its collections ("hidden" among them) in the account's cloud
+/// storage file; older versions kept them in localconfig.vdf, and older still
+/// marked each hidden game in sharedconfig.vdf. The newest of these there is wins.
+fn hidden_games(steam: &Path, config: Option<&Vdf>, id64: u64) -> HashSet<u32> {
+    let account = id64.saturating_sub(STEAM_ID_BASE).to_string();
+    let user = steam.join("userdata").join(account);
+
+    // The "added" appids of a collection, less its "removed" ones.
+    fn collection(c: &serde_json::Value) -> HashSet<u32> {
+        let ids = |key: &str| -> HashSet<u32> {
+            c.get(key)
+                .and_then(|v| v.as_array())
+                .map(|a| a.iter().filter_map(|v| v.as_u64()).map(|v| v as u32).collect())
+                .unwrap_or_default()
+        };
+        let removed = ids("removed");
+        ids("added").into_iter().filter(|id| !removed.contains(id)).collect()
+    }
+
+    // Cloud storage: [["user-collections.hidden", {"value": "<collection as JSON>", …}], …]
+    let cloud = std::fs::read_to_string(user.join("config").join("cloudstorage").join("cloud-storage-namespace-1.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str::<serde_json::Value>(&text).ok());
+    if let Some(entries) = cloud.as_ref().and_then(|v| v.as_array()) {
+        let hidden = entries.iter().find_map(|e| {
+            let pair = e.as_array()?;
+            (pair.first()?.as_str()? == "user-collections.hidden").then(|| pair.get(1)).flatten()
+        });
+        if let Some(entry) = hidden {
+            if entry.get("is_deleted").and_then(|v| v.as_bool()) == Some(true) {
+                return HashSet::new();
+            }
+            if let Some(value) = entry.get("value").and_then(|v| v.as_str()).and_then(|s| serde_json::from_str(s).ok()) {
+                return collection(&value);
+            }
+        }
+    }
+
+    // localconfig.vdf: "WebStorage" { "user-collections" "{\"hidden\": {…}, …}" }
+    let web = config
+        .and_then(|c| c.at(&["UserLocalConfigStore", "WebStorage"]))
+        .and_then(|w| w.str("user-collections"))
+        .and_then(|s| serde_json::from_str::<serde_json::Value>(s).ok());
+    if let Some(hidden) = web.as_ref().and_then(|w| w.get("hidden")) {
+        return collection(hidden);
+    }
+
+    // sharedconfig.vdf: … "apps" { "<appid>" { "Hidden" "1" } }
+    let shared = read_vdf(&user.join("7").join("remote").join("sharedconfig.vdf"));
+    let apps = shared.as_ref().and_then(|s| s.at(&["UserRoamingConfigStore", "Software", "Valve", "Steam", "apps"]));
+    apps.map(|apps| {
+        apps.entries()
+            .iter()
+            .filter(|(_, app)| app.str("Hidden") == Some("1"))
+            .filter_map(|(id, _)| id.parse().ok())
+            .collect()
+    })
+    .unwrap_or_default()
 }
 
 // ---- Achievements ----------------------------------------------------------------
@@ -648,14 +717,23 @@ fn game_achievements(
 }
 
 /// The newest achievements unlocked, in the games whose stats Steam saved last.
-fn recent_achievements(steam: &Path, account: u64, names: &HashMap<u32, String>) -> Vec<Achievement> {
+/// Not those of `hidden` games.
+fn recent_achievements(
+    steam: &Path,
+    account: u64,
+    names: &HashMap<u32, String>,
+    hidden: &HashSet<u32>,
+) -> Vec<Achievement> {
     let prefix = format!("usergamestats_{account}_");
     let mut files: Vec<(SystemTime, u32, PathBuf)> = std::fs::read_dir(stats_dir(steam))
         .map(|dir| {
             dir.flatten()
                 .filter_map(|e| {
                     let name = e.file_name().to_string_lossy().to_lowercase();
-                    let appid = name.strip_prefix(&prefix)?.strip_suffix(".bin")?.parse().ok()?;
+                    let appid: u32 = name.strip_prefix(&prefix)?.strip_suffix(".bin")?.parse().ok()?;
+                    if hidden.contains(&appid) {
+                        return None;
+                    }
                     let modified = e.metadata().ok()?.modified().ok()?;
                     Some((modified, appid, e.path()))
                 })
@@ -702,8 +780,12 @@ pub struct Library {
     found: bool,
     user: Option<User>,
     /// Installed games, and played ones that have since been uninstalled
-    /// (those whose names Steam still has), by name.
+    /// (those whose names Steam still has), by name. Not those hidden in
+    /// Steam's library.
     games: Vec<Game>,
+    /// The games hidden in Steam's library (their achievements are left out too).
+    #[serde(skip)]
+    hidden: HashSet<u32>,
 }
 
 #[derive(Clone)]
@@ -713,7 +795,7 @@ struct Snapshot {
 }
 
 fn nothing() -> Snapshot {
-    Snapshot { library: Library { found: false, user: None, games: Vec::new() }, friends: Vec::new() }
+    Snapshot { library: Library { found: false, user: None, games: Vec::new(), hidden: HashSet::new() }, friends: Vec::new() }
 }
 
 fn read_all() -> Snapshot {
@@ -721,10 +803,7 @@ fn read_all() -> Snapshot {
     let user = current_user(&steam);
     let config = user.as_ref().and_then(|(id, _)| local_config(&steam, *id));
     let played = config.as_ref().map(played).unwrap_or_default();
-    let friends = match (&config, &user) {
-        (Some(config), Some((id, _))) => friends(&steam, config, *id),
-        _ => Vec::new(),
-    };
+    let hidden = user.as_ref().map(|(id, _)| hidden_games(&steam, config.as_ref(), *id)).unwrap_or_default();
 
     let installed = installed_games(&library_dirs(&steam));
     let installed_ids: HashSet<u32> = installed.iter().map(|g| g.appid).collect();
@@ -750,8 +829,15 @@ fn read_all() -> Snapshot {
     }
     games.sort_by_cached_key(|g| g.name.to_lowercase());
 
+    let game_names: HashSet<String> = games.iter().map(|g| g.name.to_lowercase()).collect();
+    let friends = match (&config, &user) {
+        (Some(config), Some((id, _))) => friends(&steam, config, *id, &game_names),
+        _ => Vec::new(),
+    };
+    games.retain(|g| !hidden.contains(&g.appid));
+
     Snapshot {
-        library: Library { found: true, user: user.map(|(id, name)| User { id: id.to_string(), name }), games },
+        library: Library { found: true, user: user.map(|(id, name)| User { id: id.to_string(), name }), games, hidden },
         friends,
     }
 }
@@ -829,8 +915,11 @@ pub async fn steam_achievements() -> Option<Vec<Achievement>> {
     let list = match library.user.as_ref().and_then(|u| u.id.parse::<u64>().ok()) {
         Some(id64) => {
             let names: HashMap<u32, String> = library.games.iter().map(|g| (g.appid, g.name.clone())).collect();
+            let hidden = library.hidden;
             tauri::async_runtime::spawn_blocking(move || {
-                steam_dir().map(|steam| recent_achievements(&steam, id64 - STEAM_ID_BASE, &names)).unwrap_or_default()
+                steam_dir()
+                    .map(|steam| recent_achievements(&steam, id64 - STEAM_ID_BASE, &names, &hidden))
+                    .unwrap_or_default()
             })
             .await
             .ok()
@@ -1026,7 +1115,7 @@ mod tests {
         std::fs::create_dir_all(&cfg).unwrap();
         std::fs::write(
             cfg.join("localconfig.vdf"),
-            "\"UserLocalConfigStore\" {\n \"friends\" { \"PersonaName\" \"Me\" \"99\" { \"name\" \"Zed\" \"avatar\" \"abc\" } \"98\" { \"name\" \"amy\" } \"42\" { \"name\" \"Me\" } \"communitypreferences\" \"x\" }\n \"Software\" { \"Valve\" { \"Steam\" { \"Apps\" { \"620\" { \"LastPlayed\" \"1710000000\" \"Playtime\" \"95\" } \"400\" { \"LastPlayed\" \"1600000000\" } \"10\" { \"cloud\" { } } } } } } }",
+            "\"UserLocalConfigStore\" {\n \"friends\" { \"PersonaName\" \"Me\" \"99\" { \"name\" \"Zed\" \"avatar\" \"abc\" } \"98\" { \"name\" \"amy\" } \"42\" { \"name\" \"Me\" } \"103582791429521408\" { \"name\" \"A group\" } \"97\" { \"name\" \"portal 2\" } \"communitypreferences\" \"x\" }\n \"WebStorage\" { \"user-collections\" \"{\\\"hidden\\\":{\\\"id\\\":\\\"hidden\\\",\\\"added\\\":[400,500],\\\"removed\\\":[500]}}\" }\n \"Software\" { \"Valve\" { \"Steam\" { \"Apps\" { \"620\" { \"LastPlayed\" \"1710000000\" \"Playtime\" \"95\" } \"400\" { \"LastPlayed\" \"1600000000\" } \"10\" { \"cloud\" { } } } } } } }",
         )
         .unwrap();
 
@@ -1087,13 +1176,26 @@ mod tests {
         assert_eq!(p.get(&620), Some(&(1710000000, 95)));
         assert!(!p.contains_key(&10));
 
-        // Friends: by name, without the user themselves.
-        let f: Vec<_> = friends(&dir, &config, me).into_iter().map(|f| (f.name, f.has_avatar)).collect();
+        // Friends: by name, without the user themselves, groups, or games' names.
+        let games = HashSet::from(["portal 2".to_string()]);
+        let f: Vec<_> = friends(&dir, &config, me, &games).into_iter().map(|f| (f.name, f.has_avatar)).collect();
         assert_eq!(f, vec![("amy".to_string(), false), ("Zed".to_string(), true)]);
 
-        // Achievements.
+        // Hidden games: from localconfig, until the cloud storage file says otherwise.
+        assert_eq!(hidden_games(&dir, Some(&config), me), HashSet::from([400]));
+        let cloud = dir.join("userdata/42/config/cloudstorage");
+        std::fs::create_dir_all(&cloud).unwrap();
+        std::fs::write(
+            cloud.join("cloud-storage-namespace-1.json"),
+            r#"[["user-collections.fav",{"key":"user-collections.fav"}],["user-collections.hidden",{"key":"user-collections.hidden","value":"{\"id\":\"hidden\",\"added\":[620,10],\"removed\":[]}"}]]"#,
+        )
+        .unwrap();
+        assert_eq!(hidden_games(&dir, Some(&config), me), HashSet::from([620, 10]));
+
+        // Achievements (none of hidden games).
         let names = HashMap::from([(620, "Portal 2".to_string())]);
-        let a = recent_achievements(&dir, 42, &names);
+        assert!(recent_achievements(&dir, 42, &names, &HashSet::from([620])).is_empty());
+        let a = recent_achievements(&dir, 42, &names, &HashSet::new());
         assert_eq!(a.len(), 1);
         assert_eq!((a[0].name.as_str(), a[0].description.as_str(), a[0].unlocked), ("Wake Up Call", "Survive", 1710000500));
         assert_eq!((a[0].game_unlocked, a[0].game_total), (2, 3));

@@ -95,6 +95,7 @@ fn main() {
             system::get_battery,
             settings::get_settings,
             settings::save_settings,
+            settings::set_widget_package,
             steam::steam_library,
             steam::steam_art,
             steam::steam_avatar,
